@@ -10,7 +10,8 @@ import { storeReady, getJSON, setJSON } from "../lib/store.js";
 const KEEP_SECONDS = 60 * 60 * 24 * 400;
 export const BIRTHDAY_PRICE = () => Number(process.env.BIRTHDAY_PRICE) || 29;
 export const RECHARGE_PRICE = () => Number(process.env.RECHARGE_PRICE) || 50;
-const PRICE = (page) => (page && page.kind === "recharge" ? RECHARGE_PRICE() : BIRTHDAY_PRICE());
+export const FILM_PRICE = () => Number(process.env.FILM_PRICE) || 9;
+const PRICE = (page) => (page && page.style === "film" ? FILM_PRICE() : page && page.kind === "recharge" ? RECHARGE_PRICE() : BIRTHDAY_PRICE());
 // Trim: pasted keys often carry a stray space or line break, which makes Razorpay say "Authentication failed".
 const RZP_ID = () => (process.env.RAZORPAY_KEY_ID || "").trim();
 const RZP_SECRET = () => (process.env.RAZORPAY_KEY_SECRET || "").trim();
