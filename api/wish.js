@@ -55,12 +55,20 @@ function clean(b) {
 
 // Men's Day pages at /recharge, in two styles:
 //   "battery"  → a name, 3–6 reasons and a note (no photos)
+//   "film"     → "A documentary about you" at /film: 2–6 moments, an interview and photos, saved as an MP4 by the visitor
 //   "recap"    → "Our 2026 Recap" at /recap: numbers and memories from the year, up to 3 photos, and a letter
 //   "magazine" → "Man of the Year" cover: optional photo, headline, up to 3 stats and 3 quotes, and a note
 function cleanRecharge(b) {
   const to = clip(b.to, 30);
   if (!to) throw new Error("need_name");
   const from = clip(b.from, 40);
+  if (b.style === "film") {
+    const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 6);
+    if (photos.some((p) => typeof p !== "string" || p.length > 140_000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p))) throw new Error("bad_photo");
+    const moments = (Array.isArray(b.moments) ? b.moments : []).filter((m) => Array.isArray(m) && clip(m[0], 12) && clip(m[1], 70)).slice(0, 6).map((m) => [clip(m[0], 12), clip(m[1], 70)]);
+    if (moments.length < 2) throw new Error("need_moments");
+    return { kind: "recharge", style: "film", to, from, moments, who: clip(b.who, 24), quote: clip(b.quote, 90), end: clip(b.end, 60) || "…but somehow, they made it.", photos };
+  }
   if (b.style === "recap") {
     const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 3);
     if (photos.some((p) => typeof p !== "string" || p.length > 240_000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p))) throw new Error("bad_photo");
@@ -127,7 +135,7 @@ export default async function handler(req, res) {
     const kind = data.kind === "recharge" ? "recharge" : "birthday";
     await setJSON("wishmeta:" + id, { id, code, kind, style: data.style, to: data.to, from: data.from, photos: data.photos.length, createdAt, paid: false, status: "awaiting_payment" }, KEEP_SECONDS);
     await pushToList("wishlist", id);
-    const prefix = kind !== "recharge" ? "/b/" : data.style === "magazine" ? "/c/" : data.style === "recap" ? "/y/" : "/r/";
+    const prefix = kind !== "recharge" ? "/b/" : data.style === "magazine" ? "/c/" : data.style === "film" ? "/f/" : data.style === "recap" ? "/y/" : "/r/";
     return sendJson(res, 200, { id, code, path: prefix + id });
   } catch (e) {
     console.error("save surprise failed", e.message);

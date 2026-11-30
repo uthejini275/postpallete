@@ -72,17 +72,17 @@
       const who = document.createElement("div"); who.className = "who";
       const code = document.createElement("span"); code.className = "code"; code.textContent = o.code + "  ";
       const isRecharge = o.kind === "recharge";
-      who.append(code, (isRecharge ? (o.style === "recap" ? "🎞️ " : o.style === "magazine" ? "📰 " : "🔋 ") : "🎂 ") + "For " + o.to + (o.from ? " · from " + o.from : "") + "  ");
+      who.append(code, (isRecharge ? (o.style === "film" ? "🎬 " : o.style === "recap" ? "🎞️ " : o.style === "magazine" ? "📰 " : "🔋 ") : "🎂 ") + "For " + o.to + (o.from ? " · from " + o.from : "") + "  ");
       const status = o.paid ? "paid" : o.status === "checking" ? "checking" : "unpaid";
       const tag = document.createElement("span"); tag.className = "tag " + (status === "paid" ? "paid" : "unpaid");
       tag.textContent = status === "paid" ? "Paid" + (o.paidVia === "razorpay" ? " (Razorpay)" : "") : status === "checking" ? "⏳ Check payment" : "Not paid yet";
       who.appendChild(tag);
       const meta = document.createElement("div"); meta.className = "meta";
-      meta.textContent = new Date(o.createdAt).toLocaleString() + (isRecharge ? (o.style === "recap" ? " · 2026 Recap" : " · Recharge Him") : " · " + o.photos + " photo" + (o.photos === 1 ? "" : "s")) +
+      meta.textContent = new Date(o.createdAt).toLocaleString() + (isRecharge ? (o.style === "film" ? " · Documentary" : o.style === "recap" ? " · 2026 Recap" : " · Recharge Him") : " · " + o.photos + " photo" + (o.photos === 1 ? "" : "s")) +
         (o.claimAt ? " · said they paid at " + new Date(o.claimAt).toLocaleTimeString() : "") + (o.utr ? " · UPI transaction ID: " + o.utr : "") + (o.paymentId ? " · Razorpay: " + o.paymentId : "");
       left.append(who, meta);
       const acts = document.createElement("div"); acts.className = "acts";
-      const view = document.createElement("a"); view.className = "btn small"; view.textContent = "View"; view.href = (o.style === "recap" ? "/y/" : isRecharge ? "/r/" : "/b/") + o.id; view.target = "_blank"; view.rel = "noopener"; view.style.textDecoration = "none";
+      const view = document.createElement("a"); view.className = "btn small"; view.textContent = "View"; view.href = (o.style === "film" ? "/f/" : o.style === "recap" ? "/y/" : isRecharge ? "/r/" : "/b/") + o.id; view.target = "_blank"; view.rel = "noopener"; view.style.textDecoration = "none";
       const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "btn small" + (o.paid ? "" : " primary");
       toggle.textContent = o.paid ? "Undo approval" : "Approve";
       toggle.addEventListener("click", () => act(o.paid ? "unpaid" : "paid", o.id));

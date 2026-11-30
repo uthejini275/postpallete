@@ -30,6 +30,7 @@ http.createServer(async (req, res) => {
     // Same rewrites as vercel.json: /b/<id> birthday surprise, /r/<id> Recharge battery, /c/<id> magazine cover.
     const pathname = /^\/b\/[A-Za-z0-9]{6,20}\/?$/.test(url.pathname) ? "/birthday/surprise.html"
       : /^\/r\/[A-Za-z0-9]{6,20}\/?$/.test(url.pathname) ? "/recharge/gift.html"
+      : /^\/f\/[A-Za-z0-9]{6,20}\/?$/.test(url.pathname) ? "/film/play.html"
       : /^\/y\/[A-Za-z0-9]{6,20}\/?$/.test(url.pathname) ? "/recap/play.html"
       : /^\/c\/[A-Za-z0-9]{6,20}\/?$/.test(url.pathname) ? "/recharge/magazine.html" : url.pathname;
     let p = path.normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, "");

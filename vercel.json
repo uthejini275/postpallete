@@ -17,6 +17,10 @@
       "destination": "/recharge/gift.html"
     },
     {
+      "source": "/f/:id",
+      "destination": "/film/play.html"
+    },
+    {
       "source": "/y/:id",
       "destination": "/recap/play.html"
     },
