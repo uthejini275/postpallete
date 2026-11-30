@@ -27,8 +27,6 @@ http.createServer(async (req, res) => {
       const mod = await import(pathToFileURL(file).href);
       return await mod.default(req, res);
     }
-    // Same as vercel.json: the homepage opens the birthday maker.
-    if (url.pathname === "/") { res.writeHead(307, { Location: "/birthday" }); return res.end(); }
     // Same rewrites as vercel.json: /b/<id> birthday surprise, /r/<id> Recharge battery, /c/<id> magazine cover.
     const pathname = /^\/b\/[A-Za-z0-9]{6,20}\/?$/.test(url.pathname) ? "/birthday/surprise.html"
       : /^\/r\/[A-Za-z0-9]{6,20}\/?$/.test(url.pathname) ? "/recharge/gift.html"

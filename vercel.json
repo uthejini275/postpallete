@@ -44,12 +44,5 @@
         }
       ]
     }
-  ],
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/birthday",
-      "permanent": false
-    }
   ]
 }
