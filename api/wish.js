@@ -55,11 +55,20 @@ function clean(b) {
 
 // Men's Day pages at /recharge, in two styles:
 //   "battery"  → a name, 3–6 reasons and a note (no photos)
+//   "recap"    → "Our 2026 Recap" at /recap: numbers and memories from the year, up to 3 photos, and a letter
 //   "magazine" → "Man of the Year" cover: optional photo, headline, up to 3 stats and 3 quotes, and a note
 function cleanRecharge(b) {
   const to = clip(b.to, 30);
   if (!to) throw new Error("need_name");
   const from = clip(b.from, 40);
+  if (b.style === "recap") {
+    const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 3);
+    if (photos.some((p) => typeof p !== "string" || p.length > 240_000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p))) throw new Error("bad_photo");
+    const note = clip(b.note, 500);
+    if (!note) throw new Error("need_note");
+    const num = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0));
+    return { kind: "recharge", style: "recap", to, from, messages: num(b.messages, 9_999_999), fights: num(b.fights, 9999), word: clip(b.word, 24), month: clip(b.month, 12), why: clip(b.why, 90), memory: clip(b.memory, 120), title: clip(b.title, 40), note, photos };
+  }
   if (b.style === "magazine") {
     const note = clip(b.note, 500);
     if (!note) throw new Error("need_note");
@@ -118,7 +127,7 @@ export default async function handler(req, res) {
     const kind = data.kind === "recharge" ? "recharge" : "birthday";
     await setJSON("wishmeta:" + id, { id, code, kind, style: data.style, to: data.to, from: data.from, photos: data.photos.length, createdAt, paid: false, status: "awaiting_payment" }, KEEP_SECONDS);
     await pushToList("wishlist", id);
-    const prefix = kind !== "recharge" ? "/b/" : data.style === "magazine" ? "/c/" : "/r/";
+    const prefix = kind !== "recharge" ? "/b/" : data.style === "magazine" ? "/c/" : data.style === "recap" ? "/y/" : "/r/";
     return sendJson(res, 200, { id, code, path: prefix + id });
   } catch (e) {
     console.error("save surprise failed", e.message);
